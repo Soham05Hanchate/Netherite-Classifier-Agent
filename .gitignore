@@ -1,1 +1,8 @@
-PS_20174392719_1491204439457_log.csv
+﻿*.csv
+*.parquet
+data/
+models/*.pkl
+*.db
+.venv/
+__pycache__/
+.ipynb_checkpoints/

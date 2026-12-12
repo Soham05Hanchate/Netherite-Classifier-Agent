@@ -7,7 +7,18 @@ authors = [
     { name = "Soham05Hanchate", email = "soham.hanchate.16@gmail.com" }
 ]
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "duckdb>=2.0.1",
+    "fastapi>=0.168.0",
+    "lightgbm>=4.7.0",
+    "networkx>=3.6.1",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "scikit-learn>=1.9.1",
+    "shap>=0.51.0",
+    "streamlit>=1.68.0",
+    "uvicorn>=0.56.0",
+]
 
 [project.scripts]
 data-hackathon = "data_hackathon:main"
@@ -15,3 +26,8 @@ data-hackathon = "data_hackathon:main"
 [build-system]
 requires = ["uv_build>=0.13.1,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
