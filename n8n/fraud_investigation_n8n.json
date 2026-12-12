@@ -1,0 +1,167 @@
+{
+  "name": "Code601 Real-Time Fraud Investigation Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fraud-hold",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-fraud-hold",
+      "name": "Webhook: Hold Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8000/investigate/{{ $json.body.tx_id }}",
+        "options": {}
+      },
+      "id": "http-investigate",
+      "name": "HTTP: Run Tier-2 Forensics & Agent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $('Webhook: Hold Trigger').item.json.body.risk_tier }}",
+                    "operation": "equals",
+                    "value2": "VERIFICATION_HOLD"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "VERIFICATION_HOLD"
+            },
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $('Webhook: Hold Trigger').item.json.body.risk_tier }}",
+                    "operation": "equals",
+                    "value2": "HARD_HOLD"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "HARD_HOLD"
+            }
+          ]
+        }
+      },
+      "id": "switch-risk-tier",
+      "name": "Switch: Risk Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [760, 300]
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "options": {}
+      },
+      "id": "wait-otp-callback",
+      "name": "Wait: OTP Verification Callback",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1020, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8000/holds/{{ $('Webhook: Hold Trigger').item.json.body.tx_id }}/resolve",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"decision\": \"OTP_VERIFIED_RELEASE\", \"forensic_memo\": \"{{ $('HTTP: Run Tier-2 Forensics & Agent').item.json.report.balance_shift_explanation }}\"}",
+        "options": {}
+      },
+      "id": "http-release-otp",
+      "name": "HTTP: Release After OTP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1260, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8000/holds/{{ $('Webhook: Hold Trigger').item.json.body.tx_id }}/resolve",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"decision\": \"CONFIRMED_FRAUD_FREEZE\", \"forensic_memo\": \"{{ $('HTTP: Run Tier-2 Forensics & Agent').item.json.report.balance_shift_explanation }}\"}",
+        "options": {}
+      },
+      "id": "http-freeze-hard",
+      "name": "HTTP: Freeze High-Risk Fraud",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1020, 420]
+    }
+  ],
+  "connections": {
+    "Webhook: Hold Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Run Tier-2 Forensics & Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Run Tier-2 Forensics & Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch: Risk Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch: Risk Tier": {
+      "main": [
+        [
+          {
+            "node": "Wait: OTP Verification Callback",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP: Freeze High-Risk Fraud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait: OTP Verification Callback": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Release After OTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

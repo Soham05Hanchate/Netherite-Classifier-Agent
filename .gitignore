@@ -1,4 +1,4 @@
-﻿*.csv
+*.csv
 *.parquet
 data/
 models/*.pkl
@@ -6,3 +6,5 @@ models/*.pkl
 .venv/
 __pycache__/
 .ipynb_checkpoints/
+dashboard/node_modules/
+dashboard/.next/

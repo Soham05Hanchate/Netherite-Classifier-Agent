@@ -1,0 +1,455 @@
+{
+  "1": {
+    "tx_id": 1,
+    "risk_verdict": "FALSE_POSITIVE_MERCHANT",
+    "balance_shift_explanation": "PAYMENT of 9,839.64 from C1231006815 (170,136.00 -> 160,296.36, 5.8% drain; origin error 0.00). Merchant recipient M1979787155 (M*) does not report destination balances (0.00 -> 0.00).",
+    "mule_chain_findings": "2-hop subgraph has 2 accounts and 1 edges (0 matching-amount TRANSFER(s) in steps [0, 1]).",
+    "recommended_hold_action": "RELEASE_HOLD",
+    "policy_citations": [
+      "SOP-2.4: Merchant (M*) Zero-Balance Accounting Rule"
+    ],
+    "top_shap_drivers": [
+      {
+        "feature": "origDrainRatio",
+        "value": 0.0578,
+        "shap_value": 2.3764,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "newbalanceOrig",
+        "value": 160296.36,
+        "shap_value": -1.9537,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "type_code",
+        "value": 3.0,
+        "shap_value": -1.8624,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "errorBalanceOrig",
+        "value": 0.0,
+        "shap_value": -1.2788,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "isDestZeroBeforeAfter",
+        "value": 1.0,
+        "shap_value": -1.1036,
+        "direction": "decreases_risk"
+      }
+    ],
+    "reasoning_trace": [
+      "Balance Accounting Checked (Origin & Destination equations verified)",
+      "24h Account History Queried (1 origin, 1 destination records)",
+      "2-Hop Mule Subgraph Traced (2 nodes, 1 directed edges)",
+      "Hold Policy Evaluated (SOP-2.4)"
+    ],
+    "mode": "deterministic_forensic"
+  },
+  "3": {
+    "tx_id": 3,
+    "risk_verdict": "SUSPICIOUS_MULE_CHAIN",
+    "balance_shift_explanation": "TRANSFER of 181.00 from C1305486145 (181.00 -> 0.00, 100.0% drain; origin error 0.00). Non-merchant recipient C553264065 shifted 0.00 -> 0.00 (expected 181.00; ledger discrepancy 181.00).",
+    "mule_chain_findings": "2-hop subgraph has 2 accounts and 1 edges (0 matching-amount TRANSFER(s) in steps [0, 1]).",
+    "recommended_hold_action": "FREEZE_ORIG_AND_DEST",
+    "policy_citations": [
+      "SOP-3.1: Account Takeover Full-Drain Rule",
+      "SOP-3.3: Destination Ledger Discrepancy Rule"
+    ],
+    "top_shap_drivers": [
+      {
+        "feature": "type_code",
+        "value": 4.0,
+        "shap_value": 20.014,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "isDestZeroBeforeAfter",
+        "value": 1.0,
+        "shap_value": 16.8096,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "errorBalanceDest",
+        "value": 181.0,
+        "shap_value": -6.5214,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "origDrainRatio",
+        "value": 1.0,
+        "shap_value": 2.6746,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "isMerchantDest",
+        "value": 0.0,
+        "shap_value": -2.5836,
+        "direction": "decreases_risk"
+      }
+    ],
+    "reasoning_trace": [
+      "Balance Accounting Checked (Origin & Destination equations verified)",
+      "24h Account History Queried (1 origin, 1 destination records)",
+      "2-Hop Mule Subgraph Traced (2 nodes, 1 directed edges)",
+      "Hold Policy Evaluated (SOP-3.1, SOP-3.3)"
+    ],
+    "mode": "deterministic_forensic"
+  },
+  "4": {
+    "tx_id": 4,
+    "risk_verdict": "CONFIRMED_TAKEOVER_PATTERN",
+    "balance_shift_explanation": "CASH_OUT of 181.00 from C840083671 (181.00 -> 0.00, 100.0% drain; origin error 0.00). Non-merchant recipient C38997010 shifted 21,182.00 -> 0.00 (expected 21,363.00; ledger discrepancy 21,363.00).",
+    "mule_chain_findings": "2-hop subgraph has 4 accounts and 2 edges (1 matching-amount TRANSFER(s) in steps [0, 1]). Upstream matching TRANSFER tx_id=3 (C1305486145 -> C553264065 for 181.00 at step 1) matches this cash-out pattern.",
+    "recommended_hold_action": "FREEZE_ORIG_AND_DEST",
+    "policy_citations": [
+      "SOP-3.1: Account Takeover Full-Drain Rule",
+      "SOP-3.2: Paired TRANSFER -> CASH_OUT Mule Chain",
+      "SOP-3.3: Destination Ledger Discrepancy Rule"
+    ],
+    "top_shap_drivers": [
+      {
+        "feature": "is_paired_cashout",
+        "value": 1.0,
+        "shap_value": 19.9866,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "origDrainRatio",
+        "value": 1.0,
+        "shap_value": 3.4067,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "errorBalanceDest",
+        "value": 21363.0,
+        "shap_value": -2.3042,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "isDestZeroBeforeAfter",
+        "value": 0.0,
+        "shap_value": 2.1802,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "hour_of_day",
+        "value": 1.0,
+        "shap_value": 1.4665,
+        "direction": "increases_risk"
+      }
+    ],
+    "reasoning_trace": [
+      "Balance Accounting Checked (Origin & Destination equations verified)",
+      "24h Account History Queried (1 origin, 1 destination records)",
+      "2-Hop Mule Subgraph Traced (4 nodes, 2 directed edges)",
+      "Hold Policy Evaluated (SOP-3.1, SOP-3.2, SOP-3.3)"
+    ],
+    "mode": "deterministic_forensic"
+  },
+  "6272031": {
+    "tx_id": 6272031,
+    "risk_verdict": "CONFIRMED_TAKEOVER_PATTERN",
+    "balance_shift_explanation": "TRANSFER of 348,751.45 from C1707939649 (348,751.45 -> 0.00, 100.0% drain; origin error 0.00). Non-merchant recipient C613081962 shifted 0.00 -> 0.00 (expected 348,751.45; ledger discrepancy 348,751.45).",
+    "mule_chain_findings": "2-hop subgraph has 4 accounts and 2 edges (1 matching-amount TRANSFER(s) in steps [618, 621]). Upstream matching TRANSFER tx_id=6269758 (C1743279167 -> C538795916 for 347,893.16 at step 619) matches this cash-out pattern.",
+    "recommended_hold_action": "FREEZE_ORIG_AND_DEST",
+    "policy_citations": [
+      "SOP-3.1: Account Takeover Full-Drain Rule",
+      "SOP-3.2: Paired TRANSFER -> CASH_OUT Mule Chain",
+      "SOP-3.3: Destination Ledger Discrepancy Rule"
+    ],
+    "top_shap_drivers": [
+      {
+        "feature": "type_code",
+        "value": 4.0,
+        "shap_value": 20.1092,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "isDestZeroBeforeAfter",
+        "value": 1.0,
+        "shap_value": 16.8453,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "errorBalanceDest",
+        "value": 348751.45,
+        "shap_value": -4.6342,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "origDrainRatio",
+        "value": 1.0,
+        "shap_value": 4.3217,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "isMerchantDest",
+        "value": 0.0,
+        "shap_value": -2.333,
+        "direction": "decreases_risk"
+      }
+    ],
+    "reasoning_trace": [
+      "Balance Accounting Checked (Origin & Destination equations verified)",
+      "24h Account History Queried (1 origin, 1 destination records)",
+      "2-Hop Mule Subgraph Traced (4 nodes, 2 directed edges)",
+      "Hold Policy Evaluated (SOP-3.1, SOP-3.2, SOP-3.3)"
+    ],
+    "mode": "deterministic_forensic"
+  },
+  "6272032": {
+    "tx_id": 6272032,
+    "risk_verdict": "CONFIRMED_TAKEOVER_PATTERN",
+    "balance_shift_explanation": "CASH_OUT of 348,751.45 from C983383771 (348,751.45 -> 0.00, 100.0% drain; origin error 0.00). Non-merchant recipient C56482072 shifted 698.29 -> 349,449.75 (expected 349,449.74; ledger discrepancy -0.01).",
+    "mule_chain_findings": "2-hop subgraph has 6 accounts and 3 edges (2 matching-amount TRANSFER(s) in steps [618, 621]). Upstream matching TRANSFER tx_id=6272031 (C1707939649 -> C613081962 for 348,751.45 at step 621) matches this cash-out pattern.",
+    "recommended_hold_action": "FREEZE_ORIG_AND_DEST",
+    "policy_citations": [
+      "SOP-3.1: Account Takeover Full-Drain Rule",
+      "SOP-3.2: Paired TRANSFER -> CASH_OUT Mule Chain"
+    ],
+    "top_shap_drivers": [
+      {
+        "feature": "is_paired_cashout",
+        "value": 1.0,
+        "shap_value": 19.8259,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "origDrainRatio",
+        "value": 1.0,
+        "shap_value": 7.8036,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "newbalanceOrig",
+        "value": 0.0,
+        "shap_value": 1.9048,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "errorBalanceDest",
+        "value": -0.01,
+        "shap_value": -1.8808,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "isDestZeroBeforeAfter",
+        "value": 0.0,
+        "shap_value": 1.644,
+        "direction": "increases_risk"
+      }
+    ],
+    "reasoning_trace": [
+      "Balance Accounting Checked (Origin & Destination equations verified)",
+      "24h Account History Queried (1 origin, 1 destination records)",
+      "2-Hop Mule Subgraph Traced (6 nodes, 3 directed edges)",
+      "Hold Policy Evaluated (SOP-3.1, SOP-3.2)"
+    ],
+    "mode": "deterministic_forensic"
+  },
+  "6272068": {
+    "tx_id": 6272068,
+    "risk_verdict": "CONFIRMED_TAKEOVER_PATTERN",
+    "balance_shift_explanation": "TRANSFER of 6,961,359.11 from C1508375494 (6,961,359.11 -> 0.00, 100.0% drain; origin error 0.00). Non-merchant recipient C1926498951 shifted 0.00 -> 0.00 (expected 6,961,359.11; ledger discrepancy 6,961,359.11).",
+    "mule_chain_findings": "2-hop subgraph has 4 accounts and 2 edges (1 matching-amount TRANSFER(s) in steps [618, 621]). Upstream matching TRANSFER tx_id=6270192 (C1173831948 -> C1669577717 for 6,958,788.17 at step 619) matches this cash-out pattern.",
+    "recommended_hold_action": "FREEZE_ORIG_AND_DEST",
+    "policy_citations": [
+      "SOP-3.1: Account Takeover Full-Drain Rule",
+      "SOP-3.2: Paired TRANSFER -> CASH_OUT Mule Chain",
+      "SOP-3.3: Destination Ledger Discrepancy Rule"
+    ],
+    "top_shap_drivers": [
+      {
+        "feature": "isDestZeroBeforeAfter",
+        "value": 1.0,
+        "shap_value": 17.9123,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "type_code",
+        "value": 4.0,
+        "shap_value": 6.6976,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "origDrainRatio",
+        "value": 1.0,
+        "shap_value": 5.5092,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "isMerchantDest",
+        "value": 0.0,
+        "shap_value": -2.319,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "log_amount",
+        "value": 15.7559,
+        "shap_value": 2.2046,
+        "direction": "increases_risk"
+      }
+    ],
+    "reasoning_trace": [
+      "Balance Accounting Checked (Origin & Destination equations verified)",
+      "24h Account History Queried (1 origin, 1 destination records)",
+      "2-Hop Mule Subgraph Traced (4 nodes, 2 directed edges)",
+      "Hold Policy Evaluated (SOP-3.1, SOP-3.2, SOP-3.3)"
+    ],
+    "mode": "deterministic_forensic"
+  },
+  "6272069": {
+    "tx_id": 6272069,
+    "risk_verdict": "CONFIRMED_TAKEOVER_PATTERN",
+    "balance_shift_explanation": "CASH_OUT of 6,961,359.11 from C1493356883 (6,961,359.11 -> 0.00, 100.0% drain; origin error 0.00). Non-merchant recipient C1018094825 shifted 1,734,492.77 -> 8,695,851.88 (expected 8,695,851.88; ledger discrepancy 0.00).",
+    "mule_chain_findings": "2-hop subgraph has 6 accounts and 3 edges (2 matching-amount TRANSFER(s) in steps [618, 621]). Upstream matching TRANSFER tx_id=6272068 (C1508375494 -> C1926498951 for 6,961,359.11 at step 621) matches this cash-out pattern.",
+    "recommended_hold_action": "FREEZE_ORIG_AND_DEST",
+    "policy_citations": [
+      "SOP-3.1: Account Takeover Full-Drain Rule",
+      "SOP-3.2: Paired TRANSFER -> CASH_OUT Mule Chain"
+    ],
+    "top_shap_drivers": [
+      {
+        "feature": "is_paired_cashout",
+        "value": 1.0,
+        "shap_value": 21.0164,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "origDrainRatio",
+        "value": 1.0,
+        "shap_value": 7.6558,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "log_amount",
+        "value": 15.7559,
+        "shap_value": 1.8585,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "errorBalanceDest",
+        "value": 0.0,
+        "shap_value": -1.4326,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "amount",
+        "value": 6961359.11,
+        "shap_value": 1.2148,
+        "direction": "increases_risk"
+      }
+    ],
+    "reasoning_trace": [
+      "Balance Accounting Checked (Origin & Destination equations verified)",
+      "24h Account History Queried (1 origin, 1 destination records)",
+      "2-Hop Mule Subgraph Traced (6 nodes, 3 directed edges)",
+      "Hold Policy Evaluated (SOP-3.1, SOP-3.2)"
+    ],
+    "mode": "deterministic_forensic"
+  },
+  "6272188": {
+    "tx_id": 6272188,
+    "risk_verdict": "CONFIRMED_TAKEOVER_PATTERN",
+    "balance_shift_explanation": "TRANSFER of 425,861.93 from C75122895 (425,861.93 -> 0.00, 100.0% drain; origin error 0.00). Non-merchant recipient C1874408253 shifted 0.00 -> 0.00 (expected 425,861.93; ledger discrepancy 425,861.93).",
+    "mule_chain_findings": "2-hop subgraph has 8 accounts and 4 edges (3 matching-amount TRANSFER(s) in steps [618, 621]). Upstream matching TRANSFER tx_id=6271395 (C935101006 -> C736571621 for 425,234.25 at step 619) matches this cash-out pattern.",
+    "recommended_hold_action": "FREEZE_ORIG_AND_DEST",
+    "policy_citations": [
+      "SOP-3.1: Account Takeover Full-Drain Rule",
+      "SOP-3.2: Paired TRANSFER -> CASH_OUT Mule Chain",
+      "SOP-3.3: Destination Ledger Discrepancy Rule"
+    ],
+    "top_shap_drivers": [
+      {
+        "feature": "type_code",
+        "value": 4.0,
+        "shap_value": 20.1092,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "isDestZeroBeforeAfter",
+        "value": 1.0,
+        "shap_value": 16.8671,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "origDrainRatio",
+        "value": 1.0,
+        "shap_value": 4.237,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "errorBalanceDest",
+        "value": 425861.93,
+        "shap_value": -3.3969,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "isMerchantDest",
+        "value": 0.0,
+        "shap_value": -2.333,
+        "direction": "decreases_risk"
+      }
+    ],
+    "reasoning_trace": [
+      "Balance Accounting Checked (Origin & Destination equations verified)",
+      "24h Account History Queried (1 origin, 1 destination records)",
+      "2-Hop Mule Subgraph Traced (8 nodes, 4 directed edges)",
+      "Hold Policy Evaluated (SOP-3.1, SOP-3.2, SOP-3.3)"
+    ],
+    "mode": "deterministic_forensic"
+  },
+  "6272189": {
+    "tx_id": 6272189,
+    "risk_verdict": "CONFIRMED_TAKEOVER_PATTERN",
+    "balance_shift_explanation": "CASH_OUT of 425,861.93 from C2103073329 (425,861.93 -> 0.00, 100.0% drain; origin error 0.00). Non-merchant recipient C686334805 shifted 203,280.85 -> 629,142.78 (expected 629,142.78; ledger discrepancy 0.00).",
+    "mule_chain_findings": "2-hop subgraph has 10 accounts and 5 edges (4 matching-amount TRANSFER(s) in steps [618, 621]). Upstream matching TRANSFER tx_id=6272188 (C75122895 -> C1874408253 for 425,861.93 at step 621) matches this cash-out pattern.",
+    "recommended_hold_action": "FREEZE_ORIG_AND_DEST",
+    "policy_citations": [
+      "SOP-3.1: Account Takeover Full-Drain Rule",
+      "SOP-3.2: Paired TRANSFER -> CASH_OUT Mule Chain"
+    ],
+    "top_shap_drivers": [
+      {
+        "feature": "is_paired_cashout",
+        "value": 1.0,
+        "shap_value": 21.0694,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "origDrainRatio",
+        "value": 1.0,
+        "shap_value": 7.424,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "errorBalanceOrig",
+        "value": 0.0,
+        "shap_value": -1.4949,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "newbalanceOrig",
+        "value": 0.0,
+        "shap_value": 1.4796,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "errorBalanceDest",
+        "value": 0.0,
+        "shap_value": -1.4109,
+        "direction": "decreases_risk"
+      }
+    ],
+    "reasoning_trace": [
+      "Balance Accounting Checked (Origin & Destination equations verified)",
+      "24h Account History Queried (1 origin, 1 destination records)",
+      "2-Hop Mule Subgraph Traced (10 nodes, 5 directed edges)",
+      "Hold Policy Evaluated (SOP-3.1, SOP-3.2)"
+    ],
+    "mode": "deterministic_forensic"
+  }
+}
