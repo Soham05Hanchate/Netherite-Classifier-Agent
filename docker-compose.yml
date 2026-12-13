@@ -1,0 +1,42 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "8000:8000"
+    environment:
+      - N8N_WEBHOOK_URL=http://n8n:5678/webhook/fraud-hold
+      - DEMO_CACHED_MODE=true
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./holds.db:/app/holds.db
+
+  ui:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+  n8n:
+    image: n8nio/n8n:latest
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - WEBHOOK_URL=http://localhost:5678/
+    volumes:
+      - ./n8n/fraud_investigation_n8n.json:/home/node/fraud_investigation_n8n.json:ro
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - api
+
+volumes:
+  n8n_data:

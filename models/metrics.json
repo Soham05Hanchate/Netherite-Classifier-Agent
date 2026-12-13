@@ -1,0 +1,264 @@
+{
+  "best_scale_pos_weight": 3.0,
+  "best_iteration": 188,
+  "tuning_history": [
+    {
+      "scale_pos_weight": 1.0,
+      "best_iteration": 117,
+      "val_pr_auc": 0.999841,
+      "val_logloss": 6e-05
+    },
+    {
+      "scale_pos_weight": 3.0,
+      "best_iteration": 188,
+      "val_pr_auc": 1.0,
+      "val_logloss": 7e-06
+    },
+    {
+      "scale_pos_weight": 5.0,
+      "best_iteration": 136,
+      "val_pr_auc": 1.0,
+      "val_logloss": 1.3e-05
+    }
+  ],
+  "latency_ms": {
+    "tier1_lgbm_plus_calibrator": 5.562,
+    "tier2_with_treeshap": 12.269
+  },
+  "validation": {
+    "legacy_isFlaggedFraud": {
+      "threshold": 0.5,
+      "pr_auc": 0.008443,
+      "roc_auc": 0.501166,
+      "f2_score": 0.002914,
+      "precision": 1.0,
+      "recall": 0.002333,
+      "fpr": 0.0,
+      "recall_at_1pct_fpr": 0.002333,
+      "tp": 3,
+      "fp": 0,
+      "tn": 208698,
+      "fn": 1283,
+      "fraud_dollars_total": 1699994466.33,
+      "fraud_dollars_caught": 6472835.59,
+      "fraud_dollars_caught_pct": 0.38,
+      "total_dollars_held": 6472835.59
+    },
+    "logistic_regression": {
+      "threshold": 0.5,
+      "pr_auc": 0.998285,
+      "roc_auc": 0.999213,
+      "f2_score": 0.973108,
+      "precision": 0.890821,
+      "recall": 0.996112,
+      "fpr": 0.000752,
+      "recall_at_1pct_fpr": 0.999222,
+      "tp": 1281,
+      "fp": 157,
+      "tn": 208541,
+      "fn": 5,
+      "fraud_dollars_total": 1699994466.33,
+      "fraud_dollars_caught": 1696601950.0,
+      "fraud_dollars_caught_pct": 99.8,
+      "total_dollars_held": 1750548556.12
+    },
+    "lgbm_calibrated_hold25": {
+      "threshold": 0.25,
+      "pr_auc": 1.0,
+      "roc_auc": 1.0,
+      "f2_score": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "fpr": 0.0,
+      "recall_at_1pct_fpr": 1.0,
+      "tp": 1286,
+      "fp": 0,
+      "tn": 208698,
+      "fn": 0,
+      "fraud_dollars_total": 1699994466.33,
+      "fraud_dollars_caught": 1699994466.33,
+      "fraud_dollars_caught_pct": 100.0,
+      "total_dollars_held": 1699994466.33
+    },
+    "lgbm_calibrated_tier_routing": {
+      "verify_threshold": 0.25,
+      "hard_threshold": 0.75,
+      "auto_approve_count": 208698,
+      "verification_hold_count": 0,
+      "hard_hold_count": 1286,
+      "total_held_count": 1286,
+      "held_traffic_pct": 0.6124,
+      "fraud_caught_count": 1286,
+      "fraud_missed_count": 0,
+      "fraud_recall_pct": 100.0,
+      "false_positives_held": 0,
+      "fraud_dollars_caught": 1699994466.33,
+      "fraud_dollars_caught_pct": 100.0,
+      "total_dollars_held": 1699994466.33
+    }
+  },
+  "test": {
+    "legacy_isFlaggedFraud": {
+      "threshold": 0.5,
+      "pr_auc": 0.020087,
+      "roc_auc": 0.502562,
+      "f2_score": 0.006397,
+      "precision": 1.0,
+      "recall": 0.005124,
+      "fpr": 0.0,
+      "recall_at_1pct_fpr": 0.005124,
+      "tp": 7,
+      "fp": 0,
+      "tn": 89463,
+      "fn": 1359,
+      "fraud_dollars_total": 2340743287.23,
+      "fraud_dollars_caught": 40001975.07,
+      "fraud_dollars_caught_pct": 1.71,
+      "total_dollars_held": 40001975.07
+    },
+    "logistic_regression": {
+      "threshold": 0.5,
+      "pr_auc": 0.99893,
+      "roc_auc": 0.999979,
+      "f2_score": 0.985189,
+      "precision": 0.953619,
+      "recall": 0.993411,
+      "fpr": 0.000738,
+      "recall_at_1pct_fpr": 0.999268,
+      "tp": 1357,
+      "fp": 66,
+      "tn": 89397,
+      "fn": 9,
+      "fraud_dollars_total": 2340743287.23,
+      "fraud_dollars_caught": 2328057567.21,
+      "fraud_dollars_caught_pct": 99.46,
+      "total_dollars_held": 2362585805.27
+    },
+    "lgbm_calibrated_hold25": {
+      "threshold": 0.25,
+      "pr_auc": 0.999999,
+      "roc_auc": 1.0,
+      "f2_score": 0.999414,
+      "precision": 1.0,
+      "recall": 0.999268,
+      "fpr": 0.0,
+      "recall_at_1pct_fpr": 1.0,
+      "tp": 1365,
+      "fp": 0,
+      "tn": 89463,
+      "fn": 1,
+      "fraud_dollars_total": 2340743287.23,
+      "fraud_dollars_caught": 2340344242.15,
+      "fraud_dollars_caught_pct": 99.98,
+      "total_dollars_held": 2340344242.15
+    },
+    "lgbm_calibrated_hard75": {
+      "threshold": 0.75,
+      "pr_auc": 0.999999,
+      "roc_auc": 1.0,
+      "f2_score": 0.999414,
+      "precision": 1.0,
+      "recall": 0.999268,
+      "fpr": 0.0,
+      "recall_at_1pct_fpr": 1.0,
+      "tp": 1365,
+      "fp": 0,
+      "tn": 89463,
+      "fn": 1,
+      "fraud_dollars_total": 2340743287.23,
+      "fraud_dollars_caught": 2340344242.15,
+      "fraud_dollars_caught_pct": 99.98,
+      "total_dollars_held": 2340344242.15
+    },
+    "lgbm_calibrated_tier_routing": {
+      "verify_threshold": 0.25,
+      "hard_threshold": 0.75,
+      "auto_approve_count": 89464,
+      "verification_hold_count": 0,
+      "hard_hold_count": 1365,
+      "total_held_count": 1365,
+      "held_traffic_pct": 1.5028,
+      "fraud_caught_count": 1365,
+      "fraud_missed_count": 1,
+      "fraud_recall_pct": 99.93,
+      "false_positives_held": 0,
+      "fraud_dollars_caught": 2340344242.15,
+      "fraud_dollars_caught_pct": 99.98,
+      "total_dollars_held": 2340344242.15
+    }
+  },
+  "top_feature_importances": [
+    {
+      "feature": "errorBalanceDest",
+      "importance": 331
+    },
+    {
+      "feature": "origDrainRatio",
+      "importance": 329
+    },
+    {
+      "feature": "errorBalanceOrig",
+      "importance": 229
+    },
+    {
+      "feature": "oldbalanceDest",
+      "importance": 218
+    },
+    {
+      "feature": "amount",
+      "importance": 213
+    },
+    {
+      "feature": "hour_of_day",
+      "importance": 210
+    },
+    {
+      "feature": "newbalanceDest",
+      "importance": 209
+    },
+    {
+      "feature": "dest_total_inflow_24h",
+      "importance": 192
+    },
+    {
+      "feature": "oldbalanceOrg",
+      "importance": 148
+    },
+    {
+      "feature": "log_amount",
+      "importance": 118
+    },
+    {
+      "feature": "dest_tx_count_24h",
+      "importance": 108
+    },
+    {
+      "feature": "is_paired_cashout",
+      "importance": 101
+    },
+    {
+      "feature": "isDestZeroBeforeAfter",
+      "importance": 95
+    },
+    {
+      "feature": "newbalanceOrig",
+      "importance": 83
+    },
+    {
+      "feature": "isOrigZeroAfter",
+      "importance": 25
+    },
+    {
+      "feature": "isMerchantDest",
+      "importance": 22
+    },
+    {
+      "feature": "type_code",
+      "importance": 1
+    },
+    {
+      "feature": "orig_tx_count_24h",
+      "importance": 0
+    }
+  ]
+}

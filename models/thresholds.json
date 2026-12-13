@@ -1,0 +1,35 @@
+{
+  "verification_hold_threshold": 0.25,
+  "hard_hold_threshold": 0.75,
+  "best_scale_pos_weight": 3.0,
+  "feature_columns": [
+    "type_code",
+    "amount",
+    "log_amount",
+    "hour_of_day",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "isMerchantDest",
+    "errorBalanceOrig",
+    "errorBalanceDest",
+    "origDrainRatio",
+    "isOrigZeroAfter",
+    "isDestZeroBeforeAfter",
+    "dest_tx_count_24h",
+    "dest_total_inflow_24h",
+    "orig_tx_count_24h",
+    "is_paired_cashout"
+  ],
+  "categorical_features": [
+    "type_code"
+  ],
+  "type_code_map": {
+    "CASH_IN": 0,
+    "CASH_OUT": 1,
+    "DEBIT": 2,
+    "PAYMENT": 3,
+    "TRANSFER": 4
+  }
+}
