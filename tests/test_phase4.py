@@ -107,3 +107,26 @@ def test_agent_chat_and_forensics_includes_report(tmp_path: Path) -> None:
     )
     assert sar_res.status_code == 200
     assert "SUSPICIOUS ACTIVITY REPORT" in sar_res.json()["answer"]
+
+
+def test_agent_chat_n8n_webhook_fallback_and_json_valid(
+    tmp_path: Path, monkeypatch
+) -> None:
+    api.state.ledger = HoldLedger(tmp_path / "test_n8n_chat_holds.db")
+    client = TestClient(api.app)
+
+    # Unreachable n8n URL should gracefully fall back to deterministic_forensic
+    monkeypatch.setenv("N8N_CHAT_WEBHOOK_URL", "http://127.0.0.1:59999/webhook/ledgerwatch-chat")
+    res = client.post(
+        "/agent/chat",
+        json={"tx_id": 4, "question": "Why did >200k rule miss this?"},
+    )
+    assert res.status_code == 200
+    assert res.json()["mode"] == "deterministic_forensic"
+    assert "181.00" in res.json()["answer"]
+
+    chat_wf = json.loads(
+        Path("n8n/ledgerwatch_chat_n8n.json").read_text(encoding="utf-8")
+    )
+    assert len(chat_wf["nodes"]) == 3
+    assert "Webhook: LedgerWatch Chat" in chat_wf["connections"]

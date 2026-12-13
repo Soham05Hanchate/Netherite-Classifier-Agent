@@ -7,52 +7,54 @@
 }
 
 :root {
-  --bg-warroom: #0b0f17;
-  --bg-card: #111827;
-  --border-card: #1f2937;
+  --bg-canvas: #f4f7fb;
+  --bg-card: #ffffff;
+  --ink-navy: #0b1528;
+  --brand-blue: #0b66e4;
+  --brand-teal: #00c2a8;
 }
 
 body {
-  background-color: #0b0f17;
-  color: #f1f5f9;
+  background-color: #f4f7fb;
+  color: #0b1528;
 }
 
 .font-mono {
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom slim scrollbars for 100vh War Room panes */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0f17;
+  background: #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1f2937;
-  border-radius: 3px;
+  background: #cbd5e1;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #374151;
+  background: #94a3b8;
 }
 
-/* React Flow dark controls override */
+/* Light-theme React Flow controls */
 .react-flow__controls {
-  background: #111827 !important;
-  border: 1px solid #1f2937 !important;
-  border-radius: 8px !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 12px rgba(11, 21, 40, 0.06) !important;
 }
 
 .react-flow__controls-button {
-  background: #111827 !important;
-  border-bottom: 1px solid #1f2937 !important;
-  fill: #94a3b8 !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  fill: #334155 !important;
 }
 
 .react-flow__controls-button:hover {
-  background: #1f2937 !important;
+  background: #f8fafc !important;
 }

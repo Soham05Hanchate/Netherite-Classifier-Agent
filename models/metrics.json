@@ -1,29 +1,29 @@
 {
   "best_scale_pos_weight": 3.0,
-  "best_iteration": 213,
+  "best_iteration": 188,
   "tuning_history": [
     {
       "scale_pos_weight": 1.0,
-      "best_iteration": 119,
-      "val_pr_auc": 0.99991,
-      "val_logloss": 5.5e-05
+      "best_iteration": 117,
+      "val_pr_auc": 0.999841,
+      "val_logloss": 6e-05
     },
     {
       "scale_pos_weight": 3.0,
-      "best_iteration": 213,
+      "best_iteration": 188,
       "val_pr_auc": 1.0,
-      "val_logloss": 5e-06
+      "val_logloss": 7e-06
     },
     {
       "scale_pos_weight": 5.0,
-      "best_iteration": 105,
+      "best_iteration": 136,
       "val_pr_auc": 1.0,
-      "val_logloss": 1.7e-05
+      "val_logloss": 1.3e-05
     }
   ],
   "latency_ms": {
-    "tier1_lgbm_plus_calibrator": 5.735,
-    "tier2_with_treeshap": 10.514
+    "tier1_lgbm_plus_calibrator": 5.562,
+    "tier2_with_treeshap": 12.269
   },
   "validation": {
     "legacy_isFlaggedFraud": {
@@ -46,21 +46,21 @@
     },
     "logistic_regression": {
       "threshold": 0.5,
-      "pr_auc": 0.998253,
+      "pr_auc": 0.998285,
       "roc_auc": 0.999213,
-      "f2_score": 0.9737,
-      "precision": 0.893305,
+      "f2_score": 0.973108,
+      "precision": 0.890821,
       "recall": 0.996112,
-      "fpr": 0.000733,
+      "fpr": 0.000752,
       "recall_at_1pct_fpr": 0.999222,
       "tp": 1281,
-      "fp": 153,
-      "tn": 208545,
+      "fp": 157,
+      "tn": 208541,
       "fn": 5,
       "fraud_dollars_total": 1699994466.33,
       "fraud_dollars_caught": 1696601950.0,
       "fraud_dollars_caught_pct": 99.8,
-      "total_dollars_held": 1750592768.78
+      "total_dollars_held": 1750548556.12
     },
     "lgbm_calibrated_hold25": {
       "threshold": 0.25,
@@ -118,31 +118,31 @@
     },
     "logistic_regression": {
       "threshold": 0.5,
-      "pr_auc": 0.998849,
-      "roc_auc": 0.999977,
-      "f2_score": 0.986488,
-      "precision": 0.957012,
-      "recall": 0.994143,
-      "fpr": 0.000682,
+      "pr_auc": 0.99893,
+      "roc_auc": 0.999979,
+      "f2_score": 0.985189,
+      "precision": 0.953619,
+      "recall": 0.993411,
+      "fpr": 0.000738,
       "recall_at_1pct_fpr": 0.999268,
-      "tp": 1358,
-      "fp": 61,
-      "tn": 89402,
-      "fn": 8,
+      "tp": 1357,
+      "fp": 66,
+      "tn": 89397,
+      "fn": 9,
       "fraud_dollars_total": 2340743287.23,
-      "fraud_dollars_caught": 2328456612.29,
-      "fraud_dollars_caught_pct": 99.48,
-      "total_dollars_held": 2362977035.89
+      "fraud_dollars_caught": 2328057567.21,
+      "fraud_dollars_caught_pct": 99.46,
+      "total_dollars_held": 2362585805.27
     },
     "lgbm_calibrated_hold25": {
       "threshold": 0.25,
-      "pr_auc": 0.999279,
-      "roc_auc": 0.999634,
+      "pr_auc": 0.999999,
+      "roc_auc": 1.0,
       "f2_score": 0.999414,
       "precision": 1.0,
       "recall": 0.999268,
       "fpr": 0.0,
-      "recall_at_1pct_fpr": 0.999268,
+      "recall_at_1pct_fpr": 1.0,
       "tp": 1365,
       "fp": 0,
       "tn": 89463,
@@ -154,13 +154,13 @@
     },
     "lgbm_calibrated_hard75": {
       "threshold": 0.75,
-      "pr_auc": 0.999279,
-      "roc_auc": 0.999634,
+      "pr_auc": 0.999999,
+      "roc_auc": 1.0,
       "f2_score": 0.999414,
       "precision": 1.0,
       "recall": 0.999268,
       "fpr": 0.0,
-      "recall_at_1pct_fpr": 0.999268,
+      "recall_at_1pct_fpr": 1.0,
       "tp": 1365,
       "fp": 0,
       "tn": 89463,
@@ -189,60 +189,60 @@
   },
   "top_feature_importances": [
     {
-      "feature": "origDrainRatio",
-      "importance": 383
-    },
-    {
       "feature": "errorBalanceDest",
-      "importance": 352
+      "importance": 331
     },
     {
-      "feature": "hour_of_day",
-      "importance": 270
-    },
-    {
-      "feature": "oldbalanceDest",
-      "importance": 259
+      "feature": "origDrainRatio",
+      "importance": 329
     },
     {
       "feature": "errorBalanceOrig",
-      "importance": 259
+      "importance": 229
+    },
+    {
+      "feature": "oldbalanceDest",
+      "importance": 218
     },
     {
       "feature": "amount",
-      "importance": 248
+      "importance": 213
     },
     {
-      "feature": "dest_total_inflow_24h",
-      "importance": 241
+      "feature": "hour_of_day",
+      "importance": 210
     },
     {
       "feature": "newbalanceDest",
-      "importance": 223
+      "importance": 209
     },
     {
-      "feature": "log_amount",
-      "importance": 144
+      "feature": "dest_total_inflow_24h",
+      "importance": 192
     },
     {
       "feature": "oldbalanceOrg",
-      "importance": 127
+      "importance": 148
+    },
+    {
+      "feature": "log_amount",
+      "importance": 118
     },
     {
       "feature": "dest_tx_count_24h",
-      "importance": 119
-    },
-    {
-      "feature": "isDestZeroBeforeAfter",
-      "importance": 112
+      "importance": 108
     },
     {
       "feature": "is_paired_cashout",
-      "importance": 112
+      "importance": 101
+    },
+    {
+      "feature": "isDestZeroBeforeAfter",
+      "importance": 95
     },
     {
       "feature": "newbalanceOrig",
-      "importance": 82
+      "importance": 83
     },
     {
       "feature": "isOrigZeroAfter",
@@ -250,11 +250,11 @@
     },
     {
       "feature": "isMerchantDest",
-      "importance": 20
+      "importance": 22
     },
     {
       "feature": "type_code",
-      "importance": 6
+      "importance": 1
     },
     {
       "feature": "orig_tx_count_24h",

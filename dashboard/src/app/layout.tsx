@@ -13,9 +13,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SentinelPay // Code601 — Fraud Investigation War Room",
+  title: "LedgerWatch — Real-Time Mobile Money Fraud Screening",
   description:
-    "Real-Time Mobile Money Fraud Investigation Agent powered by LightGBM, TreeSHAP, DuckDB, and NetworkX.",
+    "LedgerWatch real-time mobile money fraud classifier, balance-shift forensics, and interactive investigation assistant.",
 };
 
 export default function RootLayout({
@@ -26,9 +26,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
+      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="h-full overflow-hidden bg-[#0B0F17] text-slate-100 font-sans">
+      <body className="min-h-full bg-[#F4F7FB] text-[#0B1528] font-sans selection:bg-blue-100 selection:text-blue-900">
         {children}
       </body>
     </html>

@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { TopTelemetryBar } from "@/components/TopTelemetryBar";
-import { LeftStreamPane } from "@/components/LeftStreamPane";
-import { CenterForensicPane } from "@/components/CenterForensicPane";
-import { RightAgentPane } from "@/components/RightAgentPane";
-import { MobileSimulatorModal } from "@/components/MobileSimulatorModal";
+import { TopRibbon, type NavTab } from "@/components/TopRibbon";
+import {
+  ReviewTransactionView,
+  type TxFormValues,
+} from "@/components/ReviewTransactionView";
+import { PipelineHistoryView } from "@/components/PipelineHistoryView";
+import { ChatbotWidget } from "@/components/ChatbotWidget";
 import {
   askAnalystAgent,
   checkApiHealth,
@@ -22,109 +24,79 @@ import type {
   StreamTxEvent,
 } from "@/lib/types";
 
-export default function WarRoomPage() {
+export default function LedgerWatchApp() {
+  const [activeTab, setActiveTab] = useState<NavTab>("review");
   const [apiOnline, setApiOnline] = useState(false);
-  const [demoMode, setDemoMode] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [speed, setSpeed] = useState<1 | 10 | 50>(10);
-  const [filterHoldsOnly, setFilterHoldsOnly] = useState(false);
 
+  // Review state (Left & Right cards)
+  const [assessedTx, setAssessedTx] = useState<StreamTxEvent | null>(null);
+  const [forensics, setForensics] = useState<ForensicsPayload | null>(null);
+  const [submittingReview, setSubmittingReview] = useState(false);
+
+  // Pipeline & Execution History state (default paused so Execution History stays clean)
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [speed, setSpeed] = useState<1 | 10 | 50>(10);
   const [streamRows, setStreamRows] = useState<StreamTxEvent[]>([]);
   const [holds, setHolds] = useState<StreamTxEvent[]>([]);
-  const [selectedTx, setSelectedTx] = useState<StreamTxEvent | null>(null);
-  const [forensics, setForensics] = useState<ForensicsPayload | null>(null);
-  const [loadingForensics, setLoadingForensics] = useState(false);
-  const [chatByTx, setChatByTx] = useState<Record<number, ChatMessage[]>>({});
-  const [mobileModalOpen, setMobileModalOpen] = useState(false);
-
   const [txScored, setTxScored] = useState(0);
   const [fraudPrevented, setFraudPrevented] = useState(0);
   const [caughtBeyondLegacy, setCaughtBeyondLegacy] = useState(0);
   const demoIdxRef = useRef(0);
 
-  // Check API health on mount; fallback cleanly to Demo Mode if offline
+  // Expandable Chatbot Widget
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatByTx, setChatByTx] = useState<Record<number, ChatMessage[]>>({});
+
   useEffect(() => {
     let mounted = true;
     checkApiHealth().then((ok) => {
-      if (!mounted) return;
-      setApiOnline(ok);
-      if (!ok) {
-        setDemoMode(true);
-      }
+      if (mounted) setApiOnline(ok);
     });
     return () => {
       mounted = false;
     };
   }, []);
 
-  const loadForensicsForTx = useCallback(
-    async (tx: StreamTxEvent) => {
-      setSelectedTx(tx);
-      setLoadingForensics(true);
-      try {
-        if (demoMode || !apiOnline) {
-          setForensics(buildMockForensics(tx));
-        } else {
-          const payload = await fetchForensics(tx.tx_id);
-          setForensics(payload);
-        }
-      } catch {
-        setForensics(buildMockForensics(tx));
-      } finally {
-        setLoadingForensics(false);
-      }
-    },
-    [apiOnline, demoMode]
-  );
+  const ingestEvents = useCallback((newEvents: StreamTxEvent[]) => {
+    if (newEvents.length === 0) return;
 
-  const ingestEvents = useCallback(
-    (newEvents: StreamTxEvent[]) => {
-      if (newEvents.length === 0) return;
+    setStreamRows((prev) => [...newEvents.slice().reverse(), ...prev].slice(0, 120));
+    setTxScored((n) => n + newEvents.length);
 
-      setStreamRows((prev) => [...newEvents.slice().reverse(), ...prev].slice(0, 120));
-      setTxScored((n) => n + newEvents.length);
-
-      const newHolds = newEvents.filter((e) => e.risk_tier !== "AUTO_APPROVE");
-      if (newHolds.length > 0) {
-        setHolds((prev) => {
-          const existingIds = new Set(prev.map((p) => p.tx_id));
-          const uniqueNew = newHolds.filter((h) => !existingIds.has(h.tx_id));
-          return [...uniqueNew.reverse(), ...prev].slice(0, 100);
-        });
-        const addedDollars = newHolds.reduce((acc, h) => acc + h.amount, 0);
-        const beyondLegacy = newHolds.filter(
-          (h) => (h.actual_isFlaggedFraud ?? 0) === 0
-        ).length;
-        setFraudPrevented((d) => d + addedDollars);
-        setCaughtBeyondLegacy((c) => c + beyondLegacy);
-      }
-    },
-    []
-  );
-
-  // Auto-select first held transaction (or first event) once stream populates
-  useEffect(() => {
-    if (!selectedTx && holds.length > 0) {
-      loadForensicsForTx(holds[0]);
-    } else if (!selectedTx && streamRows.length > 0) {
-      loadForensicsForTx(streamRows[0]);
+    const newHolds = newEvents.filter((e) => e.risk_tier !== "AUTO_APPROVE");
+    if (newHolds.length > 0) {
+      setHolds((prev) => {
+        const existingIds = new Set(prev.map((p) => p.tx_id));
+        const uniqueNew = newHolds.filter((h) => !existingIds.has(h.tx_id));
+        return [...uniqueNew.reverse(), ...prev].slice(0, 100);
+      });
+      setFraudPrevented(
+        (d) => d + newHolds.reduce((acc, h) => acc + h.amount, 0)
+      );
+      setCaughtBeyondLegacy(
+        (c) =>
+          c +
+          newHolds.filter((h) => (h.actual_isFlaggedFraud ?? 0) === 0).length
+      );
     }
-  }, [holds, streamRows, selectedTx, loadForensicsForTx]);
+  }, []);
 
-  // Live streaming loop (FastAPI /stream/next or Demo Mode)
+  // Background stream replay for Pipeline & execution history
   useEffect(() => {
     if (!isPlaying) return;
     const intervalMs = speed === 50 ? 250 : speed === 10 ? 600 : 1200;
     const batchSize = speed === 50 ? 15 : speed === 10 ? 5 : 1;
 
     const timer = setInterval(async () => {
-      if (demoMode || !apiOnline) {
+      if (!apiOnline) {
         const nextSlice: StreamTxEvent[] = [];
         for (let i = 0; i < Math.min(batchSize, 2); i++) {
           const item = DEMO_EVENTS[demoIdxRef.current % DEMO_EVENTS.length];
           nextSlice.push({
             ...item,
-            tx_id: item.tx_id + Math.floor(demoIdxRef.current / DEMO_EVENTS.length) * 1000,
+            tx_id:
+              item.tx_id +
+              Math.floor(demoIdxRef.current / DEMO_EVENTS.length) * 1000,
           });
           demoIdxRef.current += 1;
         }
@@ -137,38 +109,72 @@ export default function WarRoomPage() {
         ingestEvents(data.events);
       } catch {
         setApiOnline(false);
-        setDemoMode(true);
       }
     }, intervalMs);
 
     return () => clearInterval(timer);
-  }, [isPlaying, speed, demoMode, apiOnline, ingestEvents]);
+  }, [isPlaying, speed, apiOnline, ingestEvents]);
 
-  const handleReset = async () => {
-    setStreamRows([]);
-    setHolds([]);
-    setSelectedTx(null);
-    setForensics(null);
-    setTxScored(0);
-    setFraudPrevented(0);
-    setCaughtBeyondLegacy(0);
-    demoIdxRef.current = 0;
-    if (!demoMode && apiOnline) {
+  const loadForensicsForTx = useCallback(
+    async (tx: StreamTxEvent) => {
+      setAssessedTx(tx);
       try {
-        await fetchStreamBatch(1, true);
+        if (!apiOnline) {
+          setForensics(buildMockForensics(tx));
+        } else {
+          const payload = await fetchForensics(tx.tx_id);
+          setForensics(payload);
+        }
       } catch {
-        // Ignore reset failure
+        setForensics(buildMockForensics(tx));
       }
+    },
+    [apiOnline]
+  );
+
+  const handleAssessForm = async (values: TxFormValues) => {
+    setSubmittingReview(true);
+    const txId = Math.floor(9_200_000 + Math.random() * 70_000);
+    const payload = { tx_id: txId, ...values };
+
+    try {
+      let scored: StreamTxEvent;
+      if (apiOnline) {
+        try {
+          scored = await scoreTransaction(payload);
+        } catch {
+          setApiOnline(false);
+          scored = scoreOfflineFallback(payload);
+        }
+      } else {
+        scored = scoreOfflineFallback(payload);
+      }
+
+      ingestEvents([scored]);
+      setAssessedTx(scored);
+
+      if (apiOnline) {
+        try {
+          const f = await fetchForensics(scored.tx_id);
+          setForensics(f);
+          return;
+        } catch {
+          // Fall through to form-accurate offline forensics
+        }
+      }
+      setForensics(buildOfflineFormForensics(scored, values));
+    } finally {
+      setSubmittingReview(false);
     }
   };
 
   const handleHoldDecision = async (txId: number, decision: HoldStatus) => {
     const memo = forensics?.report?.balance_shift_explanation;
-    if (!demoMode && apiOnline) {
+    if (apiOnline) {
       try {
         await resolveHoldDecision(txId, decision, memo);
       } catch {
-        // Update local state gracefully even if offline
+        // Gracefully update UI state
       }
     }
     setHolds((prev) =>
@@ -177,8 +183,8 @@ export default function WarRoomPage() {
     setStreamRows((prev) =>
       prev.map((r) => (r.tx_id === txId ? { ...r, hold_status: decision } : r))
     );
-    if (selectedTx?.tx_id === txId) {
-      setSelectedTx((prev) => (prev ? { ...prev, hold_status: decision } : prev));
+    if (assessedTx?.tx_id === txId) {
+      setAssessedTx((prev) => (prev ? { ...prev, hold_status: decision } : prev));
     }
   };
 
@@ -191,7 +197,7 @@ export default function WarRoomPage() {
     }));
 
     let answer = "";
-    if (!demoMode && apiOnline) {
+    if (apiOnline) {
       try {
         const res = await askAnalystAgent(txId, question);
         answer = res.answer;
@@ -208,134 +214,188 @@ export default function WarRoomPage() {
     }));
   };
 
-  const handleSimulateTakeover = async () => {
-    const simulatedTx = {
-      tx_id: Math.floor(9_100_000 + Math.random() * 50_000),
-      step: 743,
-      type: "TRANSFER",
-      amount: 181.0,
-      nameOrig: "C1305486145",
-      oldbalanceOrg: 181.0,
-      newbalanceOrig: 0.0,
-      nameDest: "C553264065",
-      oldbalanceDest: 0.0,
-      newbalanceDest: 0.0,
-    };
-
-    let scored: StreamTxEvent;
-    if (!demoMode && apiOnline) {
+  const handleResetStream = async () => {
+    setStreamRows([]);
+    setHolds([]);
+    setTxScored(0);
+    setFraudPrevented(0);
+    setCaughtBeyondLegacy(0);
+    demoIdxRef.current = 0;
+    if (apiOnline) {
       try {
-        scored = await scoreTransaction(simulatedTx);
+        await fetchStreamBatch(1, true);
       } catch {
-        scored = {
-          ...simulatedTx,
-          raw_prob: 0.999,
-          fraud_prob: 1.0,
-          risk_tier: "HARD_HOLD",
-          latency_ms: 5.2,
-          hold_status: "FROZEN",
-          actual_isFraud: 1,
-          actual_isFlaggedFraud: 0,
-        };
+        // Ignore reset failure
       }
-    } else {
-      scored = {
-        ...simulatedTx,
-        raw_prob: 0.999,
-        fraud_prob: 1.0,
-        risk_tier: "HARD_HOLD",
-        latency_ms: 5.2,
-        hold_status: "FROZEN",
-        actual_isFraud: 1,
-        actual_isFlaggedFraud: 0,
-      };
     }
-
-    ingestEvents([scored]);
-    await loadForensicsForTx(scored);
   };
 
-  const txPerSec = isPlaying
-    ? speed === 50
-      ? 60.0
-      : speed === 10
-        ? 8.3
-        : 0.8
-    : 0.0;
+  const activeHoldsCount = holds.filter(
+    (h) => h.hold_status === "PENDING_OTP" || h.hold_status === "FROZEN"
+  ).length;
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#0B0F17]">
-      <TopTelemetryBar
-        isPlaying={isPlaying}
-        onTogglePlay={() => setIsPlaying((p) => !p)}
-        speed={speed}
-        onSpeedChange={setSpeed}
-        onReset={handleReset}
-        demoMode={demoMode}
-        onToggleDemoMode={() => setDemoMode((d) => !d)}
-        apiOnline={apiOnline}
-        txScored={txScored}
-        txPerSec={txPerSec}
-        fraudPreventedDollars={fraudPrevented}
-        activeHoldsCount={
-          holds.filter(
-            (h) =>
-              h.hold_status === "PENDING_OTP" || h.hold_status === "FROZEN"
-          ).length
-        }
-        filterHoldsOnly={filterHoldsOnly}
-        onToggleFilterHolds={() => setFilterHoldsOnly((f) => !f)}
-        caughtBeyondLegacy={caughtBeyondLegacy}
-        onOpenMobileSimulator={() => setMobileModalOpen(true)}
+    <div className="min-h-screen bg-[#F4F7FB] text-[#0B1528]">
+      <TopRibbon
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        activeHoldsCount={activeHoldsCount}
       />
 
-      <main className="flex-1 flex min-h-0 overflow-hidden">
-        <LeftStreamPane
-          holds={holds}
-          streamRows={streamRows}
-          selectedTxId={selectedTx?.tx_id ?? null}
-          onSelectTx={loadForensicsForTx}
-          filterHoldsOnly={filterHoldsOnly}
-        />
-
-        <CenterForensicPane forensics={forensics} loading={loadingForensics} />
-
-        <RightAgentPane
-          forensics={forensics}
-          chatMessages={selectedTx ? chatByTx[selectedTx.tx_id] ?? [] : []}
-          onAskAgent={handleAskAgent}
-          onHoldDecision={(decision) =>
-            selectedTx ? handleHoldDecision(selectedTx.tx_id, decision) : Promise.resolve()
-          }
-          onOpenMobilePreview={() => setMobileModalOpen(true)}
-        />
+      <main>
+        {activeTab === "review" ? (
+          <ReviewTransactionView
+            assessedTx={assessedTx}
+            forensics={forensics}
+            submitting={submittingReview}
+            onAssess={handleAssessForm}
+            onHoldDecision={handleHoldDecision}
+            onOpenChat={() => setChatOpen(true)}
+            onOpenPipeline={() => setActiveTab("pipeline")}
+          />
+        ) : (
+          <PipelineHistoryView
+            isPlaying={isPlaying}
+            onTogglePlay={() => setIsPlaying((p) => !p)}
+            speed={speed}
+            onSpeedChange={setSpeed}
+            onReset={handleResetStream}
+            txScored={txScored}
+            fraudPrevented={fraudPrevented}
+            caughtBeyondLegacy={caughtBeyondLegacy}
+            holds={holds}
+            streamRows={streamRows}
+            selectedTx={assessedTx}
+            forensics={forensics}
+            onSelectTx={loadForensicsForTx}
+            onHoldDecision={handleHoldDecision}
+          />
+        )}
       </main>
 
-      <MobileSimulatorModal
-        isOpen={mobileModalOpen}
-        onClose={() => setMobileModalOpen(false)}
-        activeTx={selectedTx}
-        onSimulateTakeover={handleSimulateTakeover}
-        onResolveFromPhone={handleHoldDecision}
+      <ChatbotWidget
+        isOpen={chatOpen}
+        onToggleOpen={() => setChatOpen((o) => !o)}
+        forensics={forensics}
+        messages={forensics ? chatByTx[forensics.tx_id] ?? [] : []}
+        onAsk={handleAskAgent}
       />
     </div>
   );
+}
+
+function scoreOfflineFallback(tx: {
+  tx_id: number;
+  step: number;
+  type: string;
+  amount: number;
+  nameOrig: string;
+  oldbalanceOrg: number;
+  newbalanceOrig: number;
+  nameDest: string;
+  oldbalanceDest: number;
+  newbalanceDest: number;
+}): StreamTxEvent {
+  const isMerchant = tx.nameDest.startsWith("M");
+  const isFullDrain = tx.oldbalanceOrg > 0 && tx.newbalanceOrig === 0 && tx.amount > 0;
+  const errDest = isMerchant ? 0 : tx.oldbalanceDest + tx.amount - tx.newbalanceDest;
+  const highRisk =
+    (tx.type === "TRANSFER" || tx.type === "CASH_OUT") &&
+    isFullDrain &&
+    (Math.abs(errDest) > 1 || tx.amount > 0);
+  const fraudProb =
+    tx.type === "PAYMENT" && isMerchant
+      ? 0.001
+      : highRisk
+        ? 0.99
+        : isFullDrain
+          ? 0.55
+          : 0.02;
+  const riskTier =
+    fraudProb >= 0.75
+      ? "HARD_HOLD"
+      : fraudProb >= 0.25
+        ? "VERIFICATION_HOLD"
+        : "AUTO_APPROVE";
+
+  return {
+    tx_id: tx.tx_id,
+    step: tx.step,
+    type: tx.type,
+    amount: tx.amount,
+    nameOrig: tx.nameOrig,
+    nameDest: tx.nameDest,
+    raw_prob: fraudProb,
+    fraud_prob: fraudProb,
+    risk_tier: riskTier,
+    latency_ms: 5.1,
+    hold_status:
+      riskTier === "HARD_HOLD"
+        ? "FROZEN"
+        : riskTier === "VERIFICATION_HOLD"
+          ? "PENDING_OTP"
+          : "APPROVED",
+    actual_isFlaggedFraud: 0,
+  };
+}
+
+function buildOfflineFormForensics(
+  scored: StreamTxEvent,
+  values: TxFormValues
+): ForensicsPayload {
+  const base = buildMockForensics(scored);
+  const isMerchant = values.nameDest.startsWith("M");
+  const errOrig =
+    values.type === "CASH_IN"
+      ? values.newbalanceOrig - (values.oldbalanceOrg + values.amount)
+      : values.newbalanceOrig + values.amount - values.oldbalanceOrg;
+  const errDest = isMerchant
+    ? 0.0
+    : values.oldbalanceDest + values.amount - values.newbalanceDest;
+  const isFullDrain =
+    values.oldbalanceOrg > 0 && values.newbalanceOrig === 0 && values.amount > 0;
+  const drainPct =
+    values.oldbalanceOrg > 0
+      ? Math.min(100, (values.amount / values.oldbalanceOrg) * 100)
+      : 0;
+
+  base.transaction = { ...values, tx_id: scored.tx_id };
+  base.explanation.balance_audit.origin = {
+    account: values.nameOrig,
+    old_balance: values.oldbalanceOrg,
+    expected_new_balance:
+      values.type === "CASH_IN"
+        ? values.oldbalanceOrg + values.amount
+        : values.oldbalanceOrg - values.amount,
+    actual_new_balance: values.newbalanceOrig,
+    error_balance_orig: errOrig,
+    drain_pct: drainPct,
+    is_full_drain: isFullDrain,
+  };
+  base.explanation.balance_audit.destination = {
+    account: values.nameDest,
+    old_balance: values.oldbalanceDest,
+    expected_new_balance: isMerchant ? 0 : values.oldbalanceDest + values.amount,
+    actual_new_balance: values.newbalanceDest,
+    error_balance_dest: errDest,
+  };
+  return base;
 }
 
 function buildOfflineAnswer(forensics: ForensicsPayload, question: string): string {
   const q = question.toLowerCase();
   const tx = forensics.transaction;
   if (q.includes("200k") || q.includes("rule") || q.includes("miss")) {
-    return `Amount $${tx.amount.toLocaleString("en-US")} bypassed the naive >200k rule (isFlaggedFraud=${tx.isFlaggedFraud ?? 0}), but SentinelPay caught it via TreeSHAP balance anomalies (${forensics.explanation.top_shap_features
-      .slice(0, 2)
-      .map((d) => `${d.feature}: ${d.shap_value > 0 ? "+" : ""}${d.shap_value}`)
-      .join(", ")}).`;
+    return `Amount $${tx.amount.toLocaleString("en-US")} bypassed the naive >200k rule (isFlaggedFraud=${tx.isFlaggedFraud ?? 0}), whereas LedgerWatch scored it at ${(forensics.explanation.calibrated_prob * 100).toFixed(1)}% using TreeSHAP balance signals.`;
   }
   if (q.includes("sar") || q.includes("draft")) {
     return `SAR DRAFT — TX #${tx.tx_id} (step ${tx.step})\nParties: ${tx.nameOrig} -> ${tx.nameDest} | ${tx.type} $${tx.amount.toFixed(2)}\nFinding: ${forensics.report?.balance_shift_explanation ?? "Balance discrepancy flagged."}`;
   }
   if (q.includes("history") || q.includes("destination")) {
-    return `Destination ${tx.nameDest} has ${forensics.destination_history.length} prior 24h transaction(s). ${forensics.subgraph.summary}`;
+    return `Destination ${tx.nameDest} has ${forensics.destination_history.length} trailing 24h record(s). ${forensics.subgraph.summary}`;
   }
-  return forensics.report?.balance_shift_explanation ?? "Forensic check complete.";
+  return (
+    forensics.report?.balance_shift_explanation ??
+    "Transaction assessed against balance integrity and historical patterns."
+  );
 }

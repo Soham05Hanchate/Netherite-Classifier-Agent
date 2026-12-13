@@ -1,0 +1,70 @@
+{
+  "name": "LedgerWatch Assistant Chat (n8n)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ledgerwatch-chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-ledgerwatch-chat",
+      "name": "Webhook: LedgerWatch Chat",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are LedgerWatch Assistant, a financial fraud analyst.\nAnswer the analyst's question strictly using the verified transaction forensics below.\n\nQuestion: {{ $json.body.question }}\n\nReport: {{ JSON.stringify($json.body.report) }}\nBalance Audit: {{ JSON.stringify($json.body.forensics.explanation.balance_audit) }}\nTop SHAP Drivers: {{ JSON.stringify($json.body.forensics.explanation.top_shap_features) }}",
+        "options": {}
+      },
+      "id": "ai-agent-ledgerwatch",
+      "name": "AI Agent: Forensic Analyst",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"answer\": {{ JSON.stringify($json.output || $json.text || 'Unable to generate response.') }},\n  \"mode\": \"n8n_device_b\"\n}",
+        "options": {}
+      },
+      "id": "respond-ledgerwatch-chat",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [800, 300]
+    }
+  ],
+  "connections": {
+    "Webhook: LedgerWatch Chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent: Forensic Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent: Forensic Analyst": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

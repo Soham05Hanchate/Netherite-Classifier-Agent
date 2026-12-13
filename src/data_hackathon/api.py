@@ -82,15 +82,20 @@ class RuntimeState:
     def load(self) -> None:
         if self.model is not None:
             return
-        with open(MODELS_DIR / "lgbm_fraud.pkl", "rb") as f:
+        lgbm_path = MODELS_DIR / "lgbm_fraud.pkl"
+        cal_path = MODELS_DIR / "calibrator.pkl"
+        shap_path = MODELS_DIR / "shap_explainer.pkl"
+        thresh_path = MODELS_DIR / "thresholds.json"
+        if not (lgbm_path.exists() and cal_path.exists() and shap_path.exists()):
+            return
+        with open(lgbm_path, "rb") as f:
             self.model = pickle.load(f)
-        with open(MODELS_DIR / "calibrator.pkl", "rb") as f:
+        with open(cal_path, "rb") as f:
             self.calibrator = pickle.load(f)
-        with open(MODELS_DIR / "shap_explainer.pkl", "rb") as f:
+        with open(shap_path, "rb") as f:
             self.explainer = pickle.load(f)
-        self.thresholds = json.loads(
-            (MODELS_DIR / "thresholds.json").read_text(encoding="utf-8")
-        )
+        if thresh_path.exists():
+            self.thresholds = json.loads(thresh_path.read_text(encoding="utf-8"))
         self.reset_stream_state()
 
     def reset_stream_state(self) -> None:
@@ -172,6 +177,11 @@ def _assign_risk_tier(prob: float, verify_t: float, hard_t: float) -> str:
 
 def _score_single(tx_dict: dict[str, Any]) -> dict[str, Any]:
     state.load()
+    if state.model is None or state.calibrator is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Model artifacts missing in models/. Run `uv run python -m data_hackathon.train` first.",
+        )
     t0 = time.perf_counter()
     if tx_dict.get("tx_id") is None:
         state.next_tx_id += 1
@@ -294,6 +304,11 @@ def investigate_tx_endpoint(tx_id: int, use_llm: bool = True) -> dict[str, Any]:
 @app.get("/forensics/accounting/{tx_id}")
 def forensics_for_tx(tx_id: int, include_report: bool = True) -> dict[str, Any]:
     state.load()
+    if state.model is None or state.calibrator is None or state.explainer is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Model artifacts missing in models/. Run `uv run python -m data_hackathon.train` first.",
+        )
     tx_row = _resolve_tx_row(tx_id)
     base_path = DATA_DIR / "paysim_base.parquet"
     explanation = explain_transaction(tx_row, state.model, state.calibrator, state.explainer)
@@ -317,6 +332,37 @@ def forensics_for_tx(tx_id: int, include_report: bool = True) -> dict[str, Any]:
 @app.post("/agent/chat")
 def agent_chat(body: AgentChatIn) -> dict[str, Any]:
     forensics = forensics_for_tx(body.tx_id, include_report=True)
+    chat_webhook = os.getenv("N8N_CHAT_WEBHOOK_URL")
+    if chat_webhook:
+        try:
+            payload = json.dumps(
+                {
+                    "tx_id": body.tx_id,
+                    "question": body.question,
+                    "report": forensics.get("report"),
+                    "forensics": forensics,
+                },
+                default=str,
+            ).encode("utf-8")
+            req = urlrequest.Request(
+                chat_webhook,
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urlrequest.urlopen(req, timeout=10) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+            answer = raw.get("answer") or raw.get("output") or raw.get("text")
+            if isinstance(answer, str) and answer.strip():
+                return {
+                    "tx_id": body.tx_id,
+                    "question": body.question,
+                    "answer": answer.strip(),
+                    "mode": str(raw.get("mode", "n8n_agent")),
+                }
+        except Exception:
+            pass
+
     reply = answer_analyst_question(forensics, forensics["report"], body.question)
     return {"tx_id": body.tx_id, "question": body.question, **reply}
 
